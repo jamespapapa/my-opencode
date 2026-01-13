@@ -39,7 +39,15 @@ export const ImportCommand = cmd({
         }
 
         const slug = urlMatch[1]
-        const response = await fetch(`https://opncd.ai/api/share/${slug}`)
+        const response = await fetch(`https://opncd.ai/api/share/${slug}`, {
+          signal: AbortSignal.timeout(5000), // 5 second timeout
+        }).catch((e) => {
+          process.stdout.write(`Failed to fetch share data: ${e.message}`)
+          process.stdout.write(EOL)
+          return undefined
+        })
+
+        if (!response) return
 
         if (!response.ok) {
           process.stdout.write(`Failed to fetch share data: ${response.statusText}`)

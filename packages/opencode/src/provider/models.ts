@@ -94,9 +94,9 @@ export namespace ModelsDev {
       headers: {
         "User-Agent": Installation.USER_AGENT,
       },
-      signal: AbortSignal.timeout(10 * 1000),
+      signal: AbortSignal.timeout(2 * 1000), // Reduced to 2 seconds for offline compatibility
     }).catch((e) => {
-      log.error("Failed to fetch models.dev", {
+      log.warn("Failed to fetch models.dev (offline mode)", {
         error: e,
       })
     })
