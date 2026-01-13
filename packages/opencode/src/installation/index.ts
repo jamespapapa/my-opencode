@@ -171,7 +171,9 @@ export namespace Installation {
     if (detectedMethod === "brew") {
       const formula = await getBrewFormula()
       if (formula === "opencode") {
-        return fetch("https://formulae.brew.sh/api/formula/opencode.json")
+        return fetch("https://formulae.brew.sh/api/formula/opencode.json", {
+          signal: AbortSignal.timeout(2000), // 2 second timeout for offline compatibility
+        })
           .then((res) => {
             if (!res.ok) throw new Error(res.statusText)
             return res.json()
@@ -187,7 +189,9 @@ export namespace Installation {
         return reg.endsWith("/") ? reg.slice(0, -1) : reg
       })
       const channel = CHANNEL
-      return fetch(`${registry}/opencode-ai/${channel}`)
+      return fetch(`${registry}/opencode-ai/${channel}`, {
+        signal: AbortSignal.timeout(2000), // 2 second timeout for offline compatibility
+      })
         .then((res) => {
           if (!res.ok) throw new Error(res.statusText)
           return res.json()
@@ -195,7 +199,9 @@ export namespace Installation {
         .then((data: any) => data.version)
     }
 
-    return fetch("https://api.github.com/repos/anomalyco/opencode/releases/latest")
+    return fetch("https://api.github.com/repos/anomalyco/opencode/releases/latest", {
+      signal: AbortSignal.timeout(2000), // 2 second timeout for offline compatibility
+    })
       .then((res) => {
         if (!res.ok) throw new Error(res.statusText)
         return res.json()

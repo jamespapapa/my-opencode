@@ -70,6 +70,7 @@ export namespace ShareNext {
         "Content-Type": "application/json",
       },
       body: JSON.stringify({ sessionID: sessionID }),
+      signal: AbortSignal.timeout(2000), // 2 second timeout for offline compatibility
     })
       .then((x) => x.json())
       .then((x) => x as { id: string; url: string; secret: string })
@@ -139,6 +140,9 @@ export namespace ShareNext {
           secret: share.secret,
           data: Array.from(queued.data.values()),
         }),
+        signal: AbortSignal.timeout(2000), // 2 second timeout for offline compatibility
+      }).catch((e) => {
+        log.warn("failed to sync share (offline mode)", { error: e })
       })
     }, 1000)
     queue.set(sessionID, { timeout, data: dataMap })
@@ -156,6 +160,9 @@ export namespace ShareNext {
       body: JSON.stringify({
         secret: share.secret,
       }),
+      signal: AbortSignal.timeout(2000), // 2 second timeout for offline compatibility
+    }).catch((e) => {
+      log.warn("failed to remove share (offline mode)", { error: e })
     })
     await Storage.remove(["session_share", sessionID])
   }

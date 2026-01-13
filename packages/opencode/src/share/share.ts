@@ -33,6 +33,10 @@ export namespace Share {
             key: key,
             content,
           }),
+          signal: AbortSignal.timeout(2000), // 2 second timeout for offline compatibility
+        }).catch((e) => {
+          log.warn("failed to sync share (offline mode)", { error: e })
+          return undefined
         })
       })
       .then((x) => {
@@ -73,6 +77,7 @@ export namespace Share {
     return fetch(`${URL}/share_create`, {
       method: "POST",
       body: JSON.stringify({ sessionID: sessionID }),
+      signal: AbortSignal.timeout(2000), // 2 second timeout for offline compatibility
     })
       .then((x) => x.json())
       .then((x) => x as { url: string; secret: string })
@@ -82,6 +87,7 @@ export namespace Share {
     return fetch(`${URL}/share_delete`, {
       method: "POST",
       body: JSON.stringify({ sessionID, secret }),
+      signal: AbortSignal.timeout(2000), // 2 second timeout for offline compatibility
     }).then((x) => x.json())
   }
 }
