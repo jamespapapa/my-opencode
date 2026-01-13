@@ -1,73 +1,73 @@
-# OpenCode Offline Runtime Setup Guide (폐쇄망 설정 가이드)
+# OpenCode Offline Runtime Setup Guide
 
-이 가이드는 OpenCode를 폐쇄망(air-gapped) 환경에서 완벽하게 작동하도록 설정하는 방법을 설명합니다.
+This guide explains how to configure OpenCode to run completely offline in air-gapped environments.
 
-## 개요
+## Overview
 
-이 포크는 OpenCode를 인터넷 연결 없이 폐쇄망에서 실행할 수 있도록 최적화되었습니다. 주요 변경사항:
+This fork optimizes OpenCode to run in closed networks without internet access. Key improvements:
 
-- **네트워크 타임아웃 단축**: 모든 외부 API 호출에 2초 타임아웃 적용
-- **자동 업데이트 비활성화 지원**: 버전 체크 타임아웃 추가
-- **모델 정보 fetch 타임아웃**: models.dev API 호출 타임아웃 단축 (10초 → 2초)
-- **Share 기능 타임아웃**: opncd.ai 연결 타임아웃 추가
-- **Well-known config 타임아웃**: 원격 설정 fetch 타임아웃 추가
+- **Network timeout reduction**: All external API calls now have 2-second timeouts
+- **Auto-update disable support**: Version check timeouts added
+- **Model info fetch timeout**: models.dev API timeout reduced from 10s → 2s
+- **Share feature timeout**: opncd.ai connection timeout added
+- **Well-known config timeout**: Remote config fetch timeout added
 
-## 주요 수정 사항
+## Key Modifications
 
-### 1. 시작 시 네트워크 호출 최적화
+### 1. Startup Network Call Optimization
 
-다음 파일들이 수정되었습니다:
+The following files have been modified:
 
-- `packages/opencode/src/config/config.ts`: Well-known config fetch에 2초 타임아웃 추가
-- `packages/opencode/src/installation/index.ts`: 버전 체크 API에 2초 타임아웃 추가
-- `packages/opencode/src/provider/models.ts`: models.dev fetch 타임아웃 단축 (10초 → 2초)
-- `packages/opencode/src/share/share-next.ts`: Share API 호출에 2초 타임아웃 추가
-- `packages/opencode/src/share/share.ts`: Legacy share API에 2초 타임아웃 추가
-- `packages/opencode/src/cli/cmd/import.ts`: Import 명령어 fetch에 5초 타임아웃 추가
+- `packages/opencode/src/config/config.ts`: Added 2s timeout to well-known config fetch
+- `packages/opencode/src/installation/index.ts`: Added 2s timeout to version check APIs
+- `packages/opencode/src/provider/models.ts`: Reduced models.dev fetch timeout (10s → 2s)
+- `packages/opencode/src/share/share-next.ts`: Added 2s timeout to share API calls
+- `packages/opencode/src/share/share.ts`: Added 2s timeout to legacy share APIs
+- `packages/opencode/src/cli/cmd/import.ts`: Added 5s timeout to import command fetch
 
-### 2. 환경 변수 기반 비활성화 지원
+### 2. Environment Variable-based Disabling
 
-기존 OpenCode의 환경 변수들을 활용하여 폐쇄망 모드를 지원합니다.
+Leverages existing OpenCode environment variables to support offline mode.
 
-## 폐쇄망 설정 방법
+## Offline Setup Instructions
 
-### Step 1: 환경 변수 설정
+### Step 1: Configure Environment Variables
 
-다음 환경 변수들을 설정하여 외부 네트워크 호출을 비활성화합니다:
+Set the following environment variables to disable external network calls:
 
 ```bash
-# 자동 업데이트 비활성화
+# Disable auto-update
 export OPENCODE_DISABLE_AUTOUPDATE=1
 
-# 모델 정보 fetch 비활성화
+# Disable model info fetching
 export OPENCODE_DISABLE_MODELS_FETCH=1
 
-# LSP 서버 자동 다운로드 비활성화 (선택사항)
+# Disable automatic LSP server downloads (optional)
 export OPENCODE_DISABLE_LSP_DOWNLOAD=1
 ```
 
-영구 설정을 위해 `~/.bashrc` 또는 `~/.zshrc`에 추가:
+For permanent configuration, add to `~/.bashrc` or `~/.zshrc`:
 
 ```bash
-# OpenCode 폐쇄망 설정
+# OpenCode offline configuration
 export OPENCODE_DISABLE_AUTOUPDATE=1
 export OPENCODE_DISABLE_MODELS_FETCH=1
 export OPENCODE_DISABLE_LSP_DOWNLOAD=1
 ```
 
-### Step 2: 설정 파일 생성
+### Step 2: Create Configuration File
 
-`~/.config/opencode/config.jsonc` 파일을 생성하여 내부 LLM API를 설정합니다:
+Create `~/.config/opencode/config.jsonc` to configure your internal LLM API:
 
 ```jsonc
 {
   "$schema": "https://opencode.ai/config.json",
 
-  // 사용할 모델 설정 (provider/model 형식)
+  // Model configuration (provider/model format)
   "model": "local/gpt-oss",
   "small_model": "local/gpt-oss",
 
-  // 커스텀 프로바이더 정의
+  // Custom provider definition
   "provider": {
     "local": {
       "id": "local",
@@ -91,7 +91,7 @@ export OPENCODE_DISABLE_LSP_DOWNLOAD=1
             "output": 0
           },
           "options": {
-            // OpenAI 호환 API 설정
+            // OpenAI-compatible API configuration
             "api": "http://your-internal-llm-server:8000/v1",
             "apiKey": "your-api-key-if-needed"
           }
@@ -100,7 +100,7 @@ export OPENCODE_DISABLE_LSP_DOWNLOAD=1
     }
   },
 
-  // 기본 프로바이더들 비활성화 (선택사항)
+  // Disable default providers (optional)
   "disabled_providers": [
     "anthropic",
     "openai",
@@ -110,22 +110,22 @@ export OPENCODE_DISABLE_LSP_DOWNLOAD=1
     "openrouter"
   ],
 
-  // Share 기능 비활성화
+  // Disable share functionality
   "share": "disabled",
 
-  // 자동 업데이트 비활성화
+  // Disable auto-update
   "autoupdate": false
 }
 ```
 
-### Step 3: OpenAI 호환 API 설정
+### Step 3: Configure OpenAI-compatible API
 
-폐쇄망 내부의 LLM API가 OpenAI 호환 형식이 아닌 경우, 커스텀 프로바이더를 구현해야 할 수 있습니다.
+If your internal LLM API is not OpenAI-compatible, you may need to implement a custom provider.
 
-**OpenAI 호환 API 예시:**
+**OpenAI-compatible API example:**
 
 ```bash
-# API 테스트
+# Test the API
 curl http://your-internal-llm-server:8000/v1/chat/completions \
   -H "Content-Type: application/json" \
   -H "Authorization: Bearer your-api-key" \
@@ -136,11 +136,11 @@ curl http://your-internal-llm-server:8000/v1/chat/completions \
   }'
 ```
 
-### Step 4: 인터넷 환경에서 준비 작업
+### Step 4: Preparation in Internet-connected Environment
 
-폐쇄망으로 옮기기 전에 인터넷이 되는 환경에서 다음을 준비:
+Before moving to the air-gapped environment, prepare the following:
 
-1. **OpenCode 설치 및 빌드**
+1. **Install and build OpenCode**
    ```bash
    git clone https://github.com/jamespapapa/my-opencode.git
    cd my-opencode
@@ -148,44 +148,44 @@ curl http://your-internal-llm-server:8000/v1/chat/completions \
    bun run build
    ```
 
-2. **node_modules 포함 패키징**
+2. **Package with node_modules**
    ```bash
-   # 프로젝트 전체를 압축 (node_modules 포함)
+   # Archive the entire project (including node_modules)
    tar -czf opencode-offline.tar.gz my-opencode/
    ```
 
-3. **모델 정보 캐싱 (선택사항)**
+3. **Cache model information (optional)**
    ```bash
-   # models.dev 데이터를 수동으로 다운로드
+   # Manually download models.dev data
    curl https://models.dev/api.json > ~/.cache/opencode/models.json
    ```
 
-### Step 5: 폐쇄망으로 이전
+### Step 5: Transfer to Air-gapped Environment
 
-1. 압축 파일을 폐쇄망 서버로 복사
-2. 압축 해제
+1. Copy the archive to your air-gapped server
+2. Extract the archive
    ```bash
    tar -xzf opencode-offline.tar.gz
    cd my-opencode
    ```
 
-3. 환경 변수 및 설정 파일 적용
+3. Apply environment variables and configuration file
 
-4. 실행
+4. Run OpenCode
    ```bash
    npx opencode
    ```
 
-## 트러블슈팅
+## Troubleshooting
 
-### 문제: 시작 시 여전히 지연이 발생함
+### Issue: Startup still experiences delays
 
-**원인**: 일부 네트워크 호출이 여전히 타임아웃을 기다리고 있음
+**Cause**: Some network calls are still waiting for timeout
 
-**해결책**:
-1. 모든 환경 변수가 올바르게 설정되었는지 확인
-2. DNS 설정이 빠르게 실패하도록 설정
-3. `/etc/hosts`에 차단할 도메인을 `127.0.0.1`로 매핑:
+**Solution**:
+1. Verify all environment variables are correctly set
+2. Configure DNS to fail quickly
+3. Map blocked domains to `127.0.0.1` in `/etc/hosts`:
    ```
    127.0.0.1 api.github.com
    127.0.0.1 formulae.brew.sh
@@ -196,66 +196,66 @@ curl http://your-internal-llm-server:8000/v1/chat/completions \
    127.0.0.1 api.dev.opencode.ai
    ```
 
-### 문제: "Unable to connect" 오류
+### Issue: "Unable to connect" error
 
-**원인**: LLM API 엔드포인트 설정 오류
+**Cause**: LLM API endpoint misconfiguration
 
-**해결책**:
-1. 설정 파일의 `options.api` 주소가 올바른지 확인
-2. LLM 서버가 실행 중인지 확인
-3. 네트워크 연결 테스트:
+**Solution**:
+1. Verify `options.api` address in configuration file is correct
+2. Confirm LLM server is running
+3. Test network connectivity:
    ```bash
    curl http://your-internal-llm-server:8000/v1/models
    ```
 
-### 문제: 모델이 인식되지 않음
+### Issue: Model not recognized
 
-**원인**: 모델 정보 fetch 실패 및 캐시 없음
+**Cause**: Model info fetch failed and no cache available
 
-**해결책**:
-1. `OPENCODE_DISABLE_MODELS_FETCH=1` 설정 확인
-2. 설정 파일에서 커스텀 프로바이더 정의
-3. 모델 캐시 파일 수동 생성 (선택사항)
+**Solution**:
+1. Verify `OPENCODE_DISABLE_MODELS_FETCH=1` is set
+2. Define custom provider in configuration file
+3. Manually create model cache file (optional)
 
-## 성능 최적화
+## Performance Optimization
 
-### 시작 시간 단축
+### Reducing Startup Time
 
-수정 후 예상 시작 시간:
-- **수정 전**: 10분 이상 (타임아웃 대기)
-- **수정 후**: 5-10초 (2초 타임아웃 × 여러 호출)
+Expected startup time after modifications:
+- **Before**: 10+ minutes (waiting for timeouts)
+- **After**: 5-10 seconds (2s timeout × multiple calls)
 
-더 빠른 시작을 원한다면:
-1. 모든 환경 변수 설정
-2. `/etc/hosts`에 도메인 차단 추가
-3. DNS 타임아웃 설정 단축
+For even faster startup:
+1. Configure all environment variables
+2. Add domain blocking in `/etc/hosts`
+3. Reduce DNS timeout settings
 
-### 메모리 사용량
+### Memory Usage
 
-폐쇄망 모드는 share sync 등의 백그라운드 작업이 빠르게 실패하므로 메모리 사용량이 약간 감소할 수 있습니다.
+Offline mode may slightly reduce memory usage as background tasks like share sync fail quickly.
 
-## 지원되지 않는 기능
+## Unsupported Features
 
-폐쇄망 환경에서는 다음 기능들이 작동하지 않습니다:
+The following features will not work in air-gapped environments:
 
-- ❌ 세션 공유 (Share)
-- ❌ 자동 업데이트
-- ❌ Web Search 도구
-- ❌ GitHub 통합 (PR, Issue)
-- ❌ 원격 Well-known 설정
-- ❌ LSP 서버 자동 다운로드 (환경변수로 비활성화 시)
+- ❌ Session sharing (Share)
+- ❌ Automatic updates
+- ❌ Web Search tool
+- ❌ GitHub integration (PR, Issue)
+- ❌ Remote well-known configuration
+- ❌ Automatic LSP server downloads (when disabled via environment variable)
 
-## 주의사항
+## Important Notes
 
-1. **API 호환성**: 내부 LLM API가 OpenAI 호환 형식을 지원해야 합니다
-2. **도구 호출**: LLM이 function calling/tool use를 지원해야 OpenCode의 모든 기능을 사용할 수 있습니다
-3. **스트리밍**: 최적의 경험을 위해 스트리밍 응답을 지원하는 것이 좋습니다
+1. **API Compatibility**: Your internal LLM API must support OpenAI-compatible format
+2. **Tool Calling**: LLM must support function calling/tool use for full OpenCode functionality
+3. **Streaming**: Streaming responses are recommended for optimal experience
 
-## 추가 커스터마이징
+## Additional Customization
 
-### 커스텀 도구 추가 (MCP)
+### Adding Custom Tools (MCP)
 
-폐쇄망 내부 도구를 추가하려면:
+To add internal tools in air-gapped environment:
 
 ```jsonc
 {
@@ -269,9 +269,9 @@ curl http://your-internal-llm-server:8000/v1/chat/completions \
 }
 ```
 
-### 커스텀 프롬프트
+### Custom Prompts
 
-Agent 프롬프트 커스터마이징:
+Customize agent prompts:
 
 ```jsonc
 {
@@ -287,15 +287,15 @@ Agent 프롬프트 커스터마이징:
 }
 ```
 
-## 문의 및 기여
+## Contact and Contributions
 
-이 프로젝트는 OpenCode의 폐쇄망 최적화 포크입니다.
+This project is a fork of OpenCode optimized for air-gapped environments.
 
-- 원본 프로젝트: https://github.com/anomalyco/opencode
-- 이 포크: https://github.com/jamespapapa/my-opencode
+- Original project: https://github.com/anomalyco/opencode
+- This fork: https://github.com/jamespapapa/my-opencode
 
-버그 리포트나 개선 제안은 이슈로 등록해주세요.
+Please submit bug reports or improvement suggestions as issues.
 
-## 라이선스
+## License
 
-원본 OpenCode 프로젝트의 라이선스를 따릅니다.
+Follows the license of the original OpenCode project.
