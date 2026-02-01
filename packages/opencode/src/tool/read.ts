@@ -39,6 +39,16 @@ export const ReadTool = Tool.define("read", {
       metadata: {},
     })
 
+    const stat = await fs.promises.stat(filepath).catch(() => null)
+    if (stat?.isDirectory()) {
+      throw new Error(
+        `Cannot read "${filepath}" because it is a DIRECTORY, not a file.\n\n` +
+          `To list directory contents, use bash:\n` +
+          `  bash(command="dir", description="Lists directory contents")  // Windows\n` +
+          `  bash(command="ls -la", description="Lists directory contents")  // Linux/Mac`,
+      )
+    }
+
     const file = Bun.file(filepath)
     if (!(await file.exists())) {
       const dir = path.dirname(filepath)

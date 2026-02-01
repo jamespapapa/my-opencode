@@ -67,9 +67,15 @@ export namespace Config {
     let result: Info = {}
     for (const [key, value] of Object.entries(auth)) {
       if (value.type === "wellknown") {
+        if (Flag.OPENCODE_DISABLE_WELLKNOWN_FETCH) {
+          log.info("skipping well-known fetch (OPENCODE_DISABLE_WELLKNOWN_FETCH=true)")
+          continue
+        }
         process.env[value.key] = value.token
         log.debug("fetching remote config", { url: `${key}/.well-known/opencode` })
-        const response = await fetch(`${key}/.well-known/opencode`)
+        const response = await fetch(`${key}/.well-known/opencode`, {
+          signal: AbortSignal.timeout(5000),
+        })
         if (!response.ok) {
           throw new Error(`failed to fetch remote config from ${key}: ${response.status}`)
         }
@@ -227,6 +233,11 @@ export namespace Config {
   })
 
   export async function installDependencies(dir: string) {
+    if (Flag.OPENCODE_DISABLE_DEPENDENCY_INSTALL) {
+      log.info("skipping dependency installation (OPENCODE_DISABLE_DEPENDENCY_INSTALL=true)")
+      return
+    }
+
     const pkg = path.join(dir, "package.json")
 
     if (!(await Bun.file(pkg).exists())) {

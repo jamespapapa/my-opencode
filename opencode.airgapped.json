@@ -1,0 +1,78 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "share": "disabled",
+  "autoupdate": false,
+  "model": "internal/gpt-oss",
+  "small_model": "internal/gpt-oss",
+  "provider": {
+    "internal": {
+      "name": "Internal LLM (Air-gapped)",
+      "api": "https://your-internal-llm-endpoint.company.com/v1",
+      "env": ["INTERNAL_API_KEY"],
+      "npm": "@ai-sdk/openai-compatible",
+      "models": {
+        "gpt-oss": {
+          "id": "gpt-oss",
+          "name": "GPT-OSS",
+          "temperature": true,
+          "reasoning": false,
+          "attachment": false,
+          "tool_call": true,
+          "modalities": {
+            "input": ["text"],
+            "output": ["text"]
+          },
+          "limit": {
+            "context": 128000,
+            "output": 16000
+          },
+          "cost": {
+            "input": 0,
+            "output": 0
+          },
+          "release_date": "2024-01-01",
+          "options": {}
+        }
+      },
+      "options": {
+        "apiKey": "{env:INTERNAL_API_KEY}",
+        "baseURL": "https://your-internal-llm-endpoint.company.com/v1"
+      }
+    }
+  },
+  "disabled_providers": [
+    "opencode",
+    "anthropic",
+    "openai",
+    "google",
+    "google-vertex",
+    "google-vertex-anthropic",
+    "amazon-bedrock",
+    "azure",
+    "azure-cognitive-services",
+    "openrouter",
+    "github-copilot",
+    "github-copilot-enterprise",
+    "groq",
+    "mistral",
+    "xai",
+    "deepinfra",
+    "cerebras",
+    "cohere",
+    "togetherai",
+    "perplexity",
+    "vercel",
+    "sap-ai-core",
+    "cloudflare-ai-gateway",
+    "zenmux"
+  ],
+  "lsp": false,
+  "mcp": {},
+  "permission": {
+    "bash": "ask",
+    "edit": "allow",
+    "read": "allow",
+    "glob": "allow",
+    "grep": "allow"
+  }
+}
